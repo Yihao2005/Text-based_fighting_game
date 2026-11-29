@@ -12,7 +12,7 @@ attribute: id, username, password, status
 * format: user + ***** (* represents digit)
 
 #### 2. username:
-* The username is uniqe
+* The username is unique
 * Its length should be between 3 and 16
 * It must contain only letters and numbers, and must include at least one letter.
 
