@@ -7,6 +7,7 @@ public class User {
     private String username;
     private String password;
     private boolean status; // true: active false: banned
+    private String phone;
 
 
     public User(String username, String password) {
@@ -44,5 +45,17 @@ public class User {
 
     public void setStatus(boolean status) {
         this.status = status;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }

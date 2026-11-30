@@ -14,31 +14,25 @@ public class Login {
             System.out.println("====================================");
             System.out.println("==❤️❤️== Welcome to the TFG  =⚔️⚔️=");
             System.out.println("====================================");
-            System.out.println("Select: 1. Login 2. Register 3. Exit");
+            System.out.println("Select: 1. Login 2. Register 3. Exit 4. Forget PW?");
 
             String input = IO.readln();
             switch (input){
                 case "1" -> login(users);
                 case "2" -> register(users);
                 case "3" -> exit();
+                case "4" -> resetPassword(users);
                 default -> IO.println("Invalid Input! Please try again!");
             }
         }
     }
 
     public void login(ArrayList<User> users){
-        String username = IO.readln("Please Enter Username: ");
-        if (!contains(username, users)){
-            IO.println("Username: " + username + " does not exist!");
+        int index = userExistsAndValid(users);
+        if (index == -1){
             return;
         }
-
-        int index = getIndex(users, username);
         User u =  users.get(index);
-        if (!u.isStatus()){
-            IO.println("The user " + username + " is banned currently!");
-            return;
-        }
 
         String rightPassword = u.getPassword();
 
@@ -67,7 +61,7 @@ public class Login {
                 System.out.println("Wrong password! Please try again!");
                 if (i == 2){
                     u.setStatus(false);
-                    System.out.println("Username: " + username + " is banned currently!");
+                    System.out.println("Username: " + u.getUsername() + " is banned currently!");
                     return;
                 }else{
                     System.out.println("Wrong password!" + (2 - i) + " times left");
@@ -79,6 +73,7 @@ public class Login {
     public void register(ArrayList<User> users) {
         String username;
         String password;
+        String phone;
         while (true) {
             username = IO.readln("Please enter your username: ");
             if (!checkLen(3, 16, username)) {
@@ -100,25 +95,23 @@ public class Login {
         }
 
         while (true) {
-            password = IO.readln("Please enter your password: ");
-            String password2 = IO.readln("Please enter your password again: ");
-            if (!checkLen(3, 8, password)) {
-                IO.println("Password must be between 8 and 16 characters long.");
+            phone = IO.readln("Please enter your phone number: ");
+            if (!checkLen(11, 11, phone)) {
+                IO.println("Phone number must be 11 characters long.");
                 continue;
             }
 
-            if (!checkPassword(password)) {
-                IO.println("Password must contains only letters and numbers.");
+            if (!checkPhone(phone)) {
+                IO.println("Phone number must contain only numbers.");
                 continue;
             }
 
-            if (!password.equals(password2)) {
-                IO.println("Passwords do not match. Please try again.");
-                continue;
-            }
             break;
         }
+
+        password = getPassword();
         User user = new User(username, password);
+        user.setPhone(phone);
         users.add(user);
         IO.println("Register Successful!");
     }
@@ -126,6 +119,34 @@ public class Login {
     public void exit(){
         IO.println("Exit the Game...");
         System.exit(0);
+    }
+
+    public void resetPassword(ArrayList<User> users){
+        int index = userExistsAndValid(users);
+        if (index == -1){
+            return;
+        }
+        User u =  users.get(index);
+        String rightPhone = u.getPhone();
+        for (int i = 0; i < 3; i++) {
+            String phone = IO.readln("Please Enter phone number: ");
+            if (phone.equals(rightPhone)) {
+                System.out.println("Verify phone number successful!");
+                u.setPassword(getPassword());
+                System.out.println("Reset password successful!");
+                break;
+            }else{
+                System.out.println("Verify phone number failed!");
+                if (i == 2){
+                    u.setStatus(false);
+                    System.out.println("Username: " + u.getUsername() + " is banned currently!");
+                    return;
+                }else{
+                    System.out.println("Wrong phone number!" + (2 - i) + " times left");
+                }
+            }
+        }
+
     }
 
     public boolean checkLen(int minLen, int maxLen, String str){
@@ -156,6 +177,27 @@ public class Login {
         return arr[0] > 0 && arr[1] > 0 && arr[2] == 0;
     }
 
+    public int userExistsAndValid(ArrayList<User> users){
+        String username = IO.readln("Please Enter Username: ");
+        if (!contains(username, users)){
+            IO.println("Username: " + username + " does not exist!");
+            return -1;
+        }
+
+        int index = getIndex(users, username);
+        User u =  users.get(index);
+        if (!u.isStatus()){
+            IO.println("The user " + username + " is banned currently!");
+            return -1;
+        }
+        return index;
+    }
+
+    public boolean checkPhone(String phone){
+        int[] arr = getCount(phone);
+        return arr[0] == 0 && arr[2] == 0;
+    }
+
     public boolean contains(String username, ArrayList<User> users){
         for (User u : users){
             if (u.getUsername().equals(username)){
@@ -178,6 +220,31 @@ public class Login {
 
         sb.setCharAt(rand.nextInt(5), (char)('0' +rand.nextInt(10)));
         return sb.toString();
+    }
+
+    public String getPassword(){
+        String Password;
+        while (true) {
+            Password = IO.readln("Please enter your password: ");
+            String password2 = IO.readln("Please enter your password again: ");
+            if (!checkLen(8, 16, Password)) {
+                IO.println("Password must be between 8 and 16 characters long.");
+                continue;
+            }
+
+            if (!checkPassword(Password)) {
+                IO.println("Password must contains only letters and numbers.");
+                continue;
+            }
+
+            if (!Password.equals(password2)) {
+                IO.println("Passwords do not match. Please try again.");
+                continue;
+            }
+            break;
+        }
+        return Password;
+
     }
 
     public int getIndex(ArrayList<User> users, String username){
