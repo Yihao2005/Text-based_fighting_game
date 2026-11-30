@@ -101,13 +101,14 @@ enemies. Every three wins, the character gains stronger attributes.
 * Attributes are entered in the order Health, Attack, and Defense.
 * Negative allocations are treated as 0. Allocations above the remaining budget use all remaining points.
 * Unused points are not automatically allocated and have no effect.
-* The hero starts with full HP and all three player skills.
+* The hero starts with full HP, full MP, and all three player skills.
 
 #### 2.2 Character Attributes
 | Attribute | Description | Base Value | Growth |
 |---|---|---|---|
 | Character Name | Taken from the player's login information | N/A | N/A |
 | Health Points (HP) | Determines the character's ability to survive | 100 + allocated points × 10 | +30 every 3 wins |
+| Magic Points (MP) | Required to use special skills | 100 maximum MP; starts full | No automatic growth |
 | Attack (ATK) | Determines damage output | 10 + allocated points × 2 | +5 every 3 wins |
 | Defense (DEF) | Reduces damage taken | 0 + allocated points × 1 | +3 every 3 wins |
 | Skill List (Collection) | See Section 2.3 for the player's skill list | N/A | N/A |
@@ -116,8 +117,8 @@ enemies. Every three wins, the character gains stronger attributes.
 | Skill Name | Cost | Effect | Description |
 |---|---|---|---|
 | Basic Attack | None | Deals base damage | Standard attack |
-| Power Strike | 10 HP | Uses 180% of ATK before enemy defense | Deals high damage at the cost of HP |
-| Life Drain | 10 HP | Restores 0–20 HP | A healing skill with a risk–reward trade-off |
+| Power Strike | 10 HP + 10 MP | Uses 180% of ATK before enemy defense | Deals high damage at the cost of HP |
+| Life Drain | 10 HP + 10 MP | Restores 0–20 HP | A healing skill with a risk–reward trade-off |
 
 #### 2.4 Enemy Types
 | Enemy Name | HP | ATK | DEF | Skill |
@@ -136,6 +137,7 @@ enemies. Every three wins, the character gains stronger attributes.
 * Start battle and round numbers at 1.
 * Display the enemy's name and attributes before combat.
 * Display both characters' names, current HP, maximum HP, and a 20-character health bar each round.
+* Display the hero's current MP, maximum MP, and a separate 20-character MP bar each round.
 
 #### 3.2 Turn Order
 1. The player selects a skill.
@@ -147,9 +149,10 @@ enemies. Every three wins, the character gains stronger attributes.
 #### 3.3 Player Actions
 * Select 1 for Basic Attack, 2 for Power Strike, or 3 for Life Drain.
 * Invalid skill selections use Basic Attack by default.
-* Power Strike and Life Drain require more than 10 current HP.
-* Deduct the 10 HP cost before applying the skill's effect.
-* If HP is insufficient, the skill fails without deducting HP, but the player's turn still ends.
+* Power Strike and Life Drain require more than 10 current HP and at least 10 current MP.
+* Deduct the 10 HP cost before applying the skill's effect and deduct 10 MP after applying the effect.
+* Successful special-skill messages display both HP and MP costs. Basic Attack has no resource cost.
+* If HP or MP is insufficient, the skill fails without deducting either resource or applying its effect, but the player's turn still ends. The enemy acts if it is alive.
 * Life Drain restores a random integer from 0 to 20 HP, inclusive, after paying its cost. It does not damage the enemy.
 
 #### 3.4 Damage and Healing
@@ -165,9 +168,18 @@ enemies. Every three wins, the character gains stronger attributes.
 * Enemy special skills have no HP cost.
 * Defensive Stance remains active until the enemy takes a hit. It does not stack.
 
+#### 3.6 MP System
+* Both hero constructors set maximum MP to 100 and current MP to maximum MP.
+* Successful Power Strike and Life Drain each consume 10 MP. Exactly 10 MP is sufficient; 0–9 MP is insufficient.
+* MP carries over between rounds and battles within a game. There is no automatic per-turn recovery.
+* After each victory, restore 30% of maximum MP (currently 30 MP), capped at maximum MP.
+* restoreMP accepts a percentage, clamps it to 0–100, and rounds the restored amount down to an integer.
+* MP is not allocated through character creation points and does not increase with the every-three-wins attribute reward.
+* Enemies do not use MP in the current implementation.
+
 ### 4. Wins and Progression
 #### 4.1 Victory Rewards
-* Each defeated enemy adds 1 to the total win count.
+* Each defeated enemy restores 30% of maximum MP and adds 1 to the total win count.
 * After each victory, restore a random integer from 20 to 40 HP, inclusive, without exceeding maximum HP.
 * Every 3 wins, increase the hero's maximum HP by 30, ATK by 5, and DEF by 3.
 * Victory healing happens before attribute growth. Increasing maximum HP does not automatically increase current HP.
@@ -186,7 +198,7 @@ enemies. Every three wins, the character gains stronger attributes.
 
 ### 5. Current Progress
 The following status is based on source-code inspection. Compilation and focused
-registration/password-reset checks passed; a complete gameplay test has not been performed.
+registration/password-reset and MP boundary checks passed; a complete gameplay test has not been performed.
 
 | Feature | Current Status |
 |---|---|
@@ -198,7 +210,8 @@ registration/password-reset checks passed; a complete gameplay test has not been
 | Shared account/password validation | Login and reset share userExistsAndValid; registration and reset share getPassword |
 | Hero creation, attribute allocation, and skill display | Implemented |
 | Random enemy selection, turn order, and health bars | Implemented |
-| Basic Attack, Power Strike, and Life Drain | Implemented |
+| Basic Attack, Power Strike, and Life Drain | Implemented; special skills consume both HP and MP |
+| MP initialization, display, skill checks, and victory recovery | Implemented; focused resource-boundary checks passed |
 | Enemy Fireball and Defensive Stance | Implemented |
 | Enemy Heavy Strike | Incomplete: enemy setup uses Heavy Strike, but the action handler checks Power Strike |
 | Enemy Quick Attack | Incomplete: damage is calculated and displayed but is not deducted from player HP |
@@ -224,7 +237,11 @@ registration/password-reset checks passed; a complete gameplay test has not been
 - [ ] Verify unknown usernames and banned accounts cannot reset passwords.
 - [ ] Verify invalid new passwords and mismatched confirmation can be retried.
 - [ ] Verify attribute allocation, including zero, negative, over-budget, and non-integer input.
-- [ ] Verify each player skill, HP costs, insufficient HP, and invalid skill selection.
+- [ ] Verify each player skill, HP/MP costs, insufficient resources, and invalid skill selection.
+- [x] Verify both special skills reject 0, 5, and 9 MP; accept 10 MP; and preserve resources when HP is insufficient.
+- [x] Verify Basic Attack works at 0 MP without consuming HP or MP.
+- [x] Verify MP initialization, percentage recovery, recovery cap, and the half-full MP bar.
+- [ ] Verify victory triggers MP recovery in the complete game flow and carries MP into the next battle.
 - [ ] Verify all enemy skills, including both Quick Attack hits and Defensive Stance consumption.
 - [ ] Verify minimum damage, HP limits, and that defeated enemies cannot take a turn.
 - [ ] Verify victory healing, growth after wins 3 and 6, and cumulative enemy growth.
@@ -239,3 +256,6 @@ registration/password-reset checks passed; a complete gameplay test has not been
   * An already banned account; reject reset and preserve its state.
   * An unknown username; leave the existing account unchanged.
 * These checks do not verify subsequent login with the changed password or the complete combat flow; those remain on the manual checklist.
+
+* Latest MP verification: all Java sources compiled, and 13 focused skill/resource cases passed using temporary test files. Both special skills were checked at 0, 5, 9, 10, and 100 MP, plus insufficient-HP checks and Basic Attack at 0 MP.
+* Additional MP checks passed for both constructors, 30% recovery, recovery capping, percentages below 0 and above 100, recovery with a different maximum MP, and a half-full 20-character MP bar. Full-game victory recovery remains untested.

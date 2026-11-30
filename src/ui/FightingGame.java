@@ -10,7 +10,7 @@ import java.util.Scanner;
 
 public class FightingGame {
 
-    public void  gameStart(String username){
+    public void gameStart(String username){
         System.out.println("====================================");
         System.out.println("==" + username +"== Welcome to the TFG  =⚔️⚔️===");
         System.out.println("====================================");
@@ -55,10 +55,12 @@ public class FightingGame {
                 System.out.println("================================================");
                 System.out.println("⚔\uFE0F " + "Round " + round);
                 System.out.println(getHealthBar(player));
+                System.out.println(getMagicBar(player));
                 System.out.println(getHealthBar(e));
                 playerTurn(player, e);
                 if (!e.isAlive()){
                     System.out.println("\uD83C\uDF89 You beat " + e.name + "!");
+                    player.restoreMP(30);
                     wins++;
                     break;
                 }
@@ -164,6 +166,22 @@ public class FightingGame {
         return sb.toString();
     }
 
+    public String getMagicBar(HeroCharacter c){
+        int barLength = 20;
+        int filled = (int) (c.MP * 1.0 / c.maxMP * barLength);
+        StringBuilder sb = new StringBuilder();
+        sb.append(c.name).append(": [");
+        for (int i = 0; i < barLength; i++) {
+            if (i < filled) {
+                sb.append("█");
+            }else{
+                sb.append(" ");
+            }
+        }
+        sb.append("]").append(c.MP).append("/").append(c.maxMP).append("/").append(" MP");
+        return sb.toString();
+    }
+
     public void playerTurn(HeroCharacter player, EnemyCharacter e){
         System.out.println("===== Your Turn =====");
         for (int i = 0; i < player.skillList.size(); i++) {
@@ -181,26 +199,39 @@ public class FightingGame {
                 System.out.println("⚔\uFE0F You use Basic Attack to " + e.name + "! Cause " + damage1 + "points damage!");
                 e.takeDamage(damage1);
                 break;
+
             case "2":
+                if (player.MP < 10){
+                    System.out.println("You do not have enough MP! Power Strike failed!");
+                    break;
+                }
+
                 if (player.HP > 10) {
                     System.out.println("2. Power Strike");
                     player.takeDamage(10);
                     int damage2 = calculateDamage((int) ( player.attack * 1.8), e.defense);
-                    System.out.println("\uD83D\uDCA5 Cost 10HP, you use Power Strike to " + e.name + "! Cause " +  damage2 + "points damage!");
+                    System.out.println("\uD83D\uDCA5 Cost 10HP and 10MP, you use Power Strike to " + e.name + "! Cause " +  damage2 + "points damage!");
                     e.takeDamage(damage2);
+                    player.MP -= 10;
                 }else{
                     System.out.println("You don't have enough HP! Strike failed!");
                 }
                 break;
+
             case "3":
-                System.out.println("3. Life Drain");
+                if (player.MP < 10){
+                    System.out.println("You do not have enough MP! Life Drain failed!");
+                    break;
+                }
+
                 if (player.HP > 10) {
+                    System.out.println("3. Life Drain");
                     player.takeDamage(10);
                     Random r = new Random();
                     int healHP = r.nextInt(21);
                     player.heal(healHP);
-                    System.out.println("\uD83D\uDC96 Cost 10HP, you use life drain to heal " + healHP + " HP!");
-
+                    System.out.println("\uD83D\uDC96 Cost 10HP and 10MP, you use life drain to heal " + healHP + " HP!");
+                    player.MP -= 10;
                 }else {
                     System.out.println("You don't have enough HP! Life drain failed!");
                 }
