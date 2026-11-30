@@ -60,6 +60,8 @@ public class Login {
 
             if (password.equals(rightPassword)) {
                 System.out.println("Login successful! Game Starts!");
+                FightingGame fg = new FightingGame();
+                fg.gameStart(u.getUsername());
                 break;
             }else{
                 System.out.println("Wrong password! Please try again!");

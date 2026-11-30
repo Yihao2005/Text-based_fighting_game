@@ -15,4 +15,15 @@ public class HeroCharacter extends Character {
         skillList = new ArrayList<>();
     }
 
+    public String showSkill() {
+        StringBuilder skills = new StringBuilder();
+        for (int i = 0; i < skillList.size(); i++) {
+            skills.append(skillList.get(i));
+            if (i != skillList.size() - 1) {
+                skills.append(", ");
+            }
+        }
+        return skills.toString();
+    }
+
 }

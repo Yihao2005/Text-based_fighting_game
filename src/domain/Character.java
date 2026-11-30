@@ -31,7 +31,7 @@ public class Character {
         HP = Math.max(HP, 0);
     }
 
-    public void show(){
-        System.out.println(name + "[Heart: " + HP + "HP, Attack: " + attack + ", Defense: " + defense +"]");
+    public String show(){
+        return (name + "[Heart: " + HP + "HP, Attack: " + attack + ", Defense: " + defense +"]");
     }
 }
