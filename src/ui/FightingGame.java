@@ -3,6 +3,8 @@ package ui;
 import domain.Character;
 import domain.EnemyCharacter;
 import domain.HeroCharacter;
+import item.Consumable;
+import util.ConsoleInput;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -25,6 +27,14 @@ public class FightingGame {
         enemyList.add(new EnemyCharacter("Agile Assassin", 60, 20, 5, "Quick Attack"));
         enemyList.add(new EnemyCharacter("Armored Tank", 120, 10, 20, "Defensive Stance"));
         enemyList.add(new EnemyCharacter("Mysterious Mage", 70, 25, 8, "Fireball"));
+
+        ArrayList<Consumable>  consumableList = new ArrayList<>();
+        consumableList.add(new Consumable("Peach", 10));
+        consumableList.add(new Consumable("Fried Egg", 20));
+        consumableList.add(new Consumable("Wine-Braised Chicken", 30));
+        consumableList.add(new Consumable("Black-Backed Bass", 40));
+        consumableList.add(new Consumable("Jade Soup", 50));
+
 
         int count = 1;
         int wins = 0;
@@ -78,6 +88,13 @@ public class FightingGame {
                 int healHp = 20 + r.nextInt(21);
                 player.heal(healHp);
                 System.out.println("❤\uFE0F You win this Battle! Heal: " + healHp);
+
+                if (r.nextInt(10) < 3){
+                    Consumable itemAdded = consumableList.get(r.nextInt(consumableList.size()));
+                    player.inventory.add(itemAdded);
+                    System.out.println(itemAdded + " is added to inventory!");
+                }
+
                 System.out.println("\uD83C\uDFC6 current wins: " + wins);
                 System.out.println("===============================================");
             }
@@ -93,7 +110,7 @@ public class FightingGame {
 
             if (player.isAlive()){
                 System.out.println("Start next Battle? (y/n)");
-                String input = IO.readln();
+                String input = ConsoleInput.readLine();
                 if ("y".equalsIgnoreCase(input)){
                     count++;
                     continue;
@@ -119,13 +136,13 @@ public class FightingGame {
         System.out.println("3. Defence (+1DEF / each)");
 
         int points = 20;
-        Scanner sc = new Scanner(System.in);
+        Scanner sc = ConsoleInput.scanner();
         String[] attributes = {"Heart", "Attack", "Defence"};
         int[] values = new int[3];
 
         for (int i = 0; i < attributes.length; i++) {
             System.out.println("Assigning to " + attributes[i] + "(" + points +" left): ");
-            int input = sc.nextInt();
+            int input = ConsoleInput.readInt(sc);
             if (input < 0) {
                 input = 0;
                 System.out.println("Invalid input! Assigning to " + attributes[i] +" 0 points by default!");
@@ -187,9 +204,10 @@ public class FightingGame {
         for (int i = 0; i < player.skillList.size(); i++) {
             System.out.println((i + 1) + ": " + player.skillList.get(i));
         }
-        System.out.println("Select (1 - 3):");
-        Scanner sc = new Scanner(System.in);
-        String input = sc.next();
+        System.out.println((player.skillList.size() + 1) + ": Use items");
+        System.out.println("Select (1 - 4):");
+        Scanner sc = ConsoleInput.scanner();
+        String input = sc.nextLine().trim();
         switch (input) {
             default:
                 System.out.println("Invalid input! Basic Attack by default");
@@ -236,6 +254,9 @@ public class FightingGame {
                     System.out.println("You don't have enough HP! Life drain failed!");
                 }
                 break;
+
+            case "4":
+                player.useConsumable(sc);
         }
     }
 
@@ -244,7 +265,7 @@ public class FightingGame {
     }
 
     public void enemyTurn(EnemyCharacter e, HeroCharacter player){
-        System.out.println("=====" + " e.name" +" Turn =====");
+        System.out.println("===== " + e.name + "'s Turn =====");
         Random r = new Random();
         String action = "Basic Attack";
         if (r.nextBoolean()){
@@ -264,10 +285,10 @@ public class FightingGame {
                 e.defending = true;
                 System.out.println("\uD83D\uDEE1\uFE0F " + e.name + " uses Defensive Stance!");
                 break;
-            case "Power Strike":
-                System.out.println(e.name + " uses Power Strike!");
+            case "Heavy Strike":
+                System.out.println(e.name + " uses Heavy Strike!");
                 int damage2 = calculateDamage((int)(e.attack * 1.5),  player.defense);
-                System.out.println("\uD83D\uDCA5 " + e.name + " uses Power Strike to you! Cause " +  damage2 + "points damage!");
+                System.out.println("\uD83D\uDCA5 " + e.name + " uses Heavy Strike to you! Cause " +  damage2 + "points damage!");
                 player.takeDamage(damage2);
                 break;
             case "Quick Attack":
@@ -277,8 +298,8 @@ public class FightingGame {
                     int temp = calculateDamage(e.attack / 2, player.defense);
                     damage3 += temp;
                 }
-                System.out.println(e.name + " users Quick Attack");
                 System.out.println("🗡️ " + e.name + " uses Quick Attack to you! Cause " + damage3 + "points damage!");
+                player.takeDamage(damage3);
                 break;
             case "Fireball":
                 System.out.println(e.name + " uses Fireball!");

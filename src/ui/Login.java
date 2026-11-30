@@ -1,6 +1,7 @@
 package ui;
 
 import domain.User;
+import util.ConsoleInput;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -16,13 +17,13 @@ public class Login {
             System.out.println("====================================");
             System.out.println("Select: 1. Login 2. Register 3. Exit 4. Forget PW?");
 
-            String input = IO.readln();
+            String input = ConsoleInput.readLine();
             switch (input){
                 case "1" -> login(users);
                 case "2" -> register(users);
                 case "3" -> exit();
                 case "4" -> resetPassword(users);
-                default -> IO.println("Invalid Input! Please try again!");
+                default -> System.out.println("Invalid Input! Please try again!");
             }
         }
     }
@@ -37,12 +38,12 @@ public class Login {
         String rightPassword = u.getPassword();
 
         for (int i = 0; i < 3; i++) {
-            String password = IO.readln("Please Enter Password: ");
+            String password = ConsoleInput.readLine("Please Enter Password: ");
 
             while (true) {
                 String vcode = getVCode();
                 System.out.println("Verification code: " + vcode);
-                String code = IO.readln("Please Enter Code: ");
+                String code = ConsoleInput.readLine("Please Enter Code: ");
 
                 if (code.equals(vcode)) {
                     System.out.println("Verification code successful!");
@@ -75,19 +76,19 @@ public class Login {
         String password;
         String phone;
         while (true) {
-            username = IO.readln("Please enter your username: ");
+            username = ConsoleInput.readLine("Please enter your username: ");
             if (!checkLen(3, 16, username)) {
-                IO.println("Username must be between 3 and 16 characters long.");
+                System.out.println("Username must be between 3 and 16 characters long.");
                 continue;
             }
 
             if (!checkUsername(username)) {
-                IO.println("Username must contain only letters and numbers, and must include at least one letter.");
+                System.out.println("Username must contain only letters and numbers, and must include at least one letter.");
                 continue;
             }
 
             if (contains(username, users)) {
-                IO.println("Username already exists. Please try again.");
+                System.out.println("Username already exists. Please try again.");
                 continue;
             }
 
@@ -95,14 +96,14 @@ public class Login {
         }
 
         while (true) {
-            phone = IO.readln("Please enter your phone number: ");
+            phone = ConsoleInput.readLine("Please enter your phone number: ");
             if (!checkLen(11, 11, phone)) {
-                IO.println("Phone number must be 11 characters long.");
+                System.out.println("Phone number must be 11 characters long.");
                 continue;
             }
 
             if (!checkPhone(phone)) {
-                IO.println("Phone number must contain only numbers.");
+                System.out.println("Phone number must contain only numbers.");
                 continue;
             }
 
@@ -113,11 +114,11 @@ public class Login {
         User user = new User(username, password);
         user.setPhone(phone);
         users.add(user);
-        IO.println("Register Successful!");
+        System.out.println("Register Successful!");
     }
 
     public void exit(){
-        IO.println("Exit the Game...");
+        System.out.println("Exit the Game...");
         System.exit(0);
     }
 
@@ -129,7 +130,7 @@ public class Login {
         User u =  users.get(index);
         String rightPhone = u.getPhone();
         for (int i = 0; i < 3; i++) {
-            String phone = IO.readln("Please Enter phone number: ");
+            String phone = ConsoleInput.readLine("Please Enter phone number: ");
             if (phone.equals(rightPhone)) {
                 System.out.println("Verify phone number successful!");
                 u.setPassword(getPassword());
@@ -178,16 +179,16 @@ public class Login {
     }
 
     public int userExistsAndValid(ArrayList<User> users){
-        String username = IO.readln("Please Enter Username: ");
+        String username = ConsoleInput.readLine("Please Enter Username: ");
         if (!contains(username, users)){
-            IO.println("Username: " + username + " does not exist!");
+            System.out.println("Username: " + username + " does not exist!");
             return -1;
         }
 
         int index = getIndex(users, username);
         User u =  users.get(index);
         if (!u.isStatus()){
-            IO.println("The user " + username + " is banned currently!");
+            System.out.println("The user " + username + " is banned currently!");
             return -1;
         }
         return index;
@@ -225,20 +226,20 @@ public class Login {
     public String getPassword(){
         String Password;
         while (true) {
-            Password = IO.readln("Please enter your password: ");
-            String password2 = IO.readln("Please enter your password again: ");
+            Password = ConsoleInput.readLine("Please enter your password: ");
+            String password2 = ConsoleInput.readLine("Please enter your password again: ");
             if (!checkLen(8, 16, Password)) {
-                IO.println("Password must be between 8 and 16 characters long.");
+                System.out.println("Password must be between 8 and 16 characters long.");
                 continue;
             }
 
             if (!checkPassword(Password)) {
-                IO.println("Password must contains only letters and numbers.");
+                System.out.println("Password must contains only letters and numbers.");
                 continue;
             }
 
             if (!Password.equals(password2)) {
-                IO.println("Passwords do not match. Please try again.");
+                System.out.println("Passwords do not match. Please try again.");
                 continue;
             }
             break;
